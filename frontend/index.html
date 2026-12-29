@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AegisPy — Agent Fleet &amp; Approval Center</title>
+<style>
+  :root{--bg:#f4f6fb;--card:#fff;--ink:#16213a;--muted:#64748f;--line:#e2e8f4;
+        --blue:#2563eb;--green:#15803d;--red:#dc2626;--amber:#b45309;--side:#0f1c33}
+  *{box-sizing:border-box} body{margin:0;font-family:Segoe UI,system-ui,Arial,sans-serif;
+    background:var(--bg);color:var(--ink);display:flex;min-height:100vh}
+  aside{width:238px;background:var(--side);color:#dbe6f7;display:flex;
+    flex-direction:column;padding:18px 14px;position:sticky;top:0;height:100vh}
+  .brand{font-size:24px;font-weight:800;color:#fff}
+  .brand-sub{font-size:12px;color:#93a7c9;margin:2px 0 20px}
+  nav{display:flex;flex-direction:column;gap:4px}
+  nav button{background:none;border:0;color:#c6d4ec;text-align:left;padding:11px 12px;
+    border-radius:9px;font-size:14.5px;cursor:pointer;display:flex;justify-content:space-between}
+  nav button:hover{background:#1b2c4d} nav button.on{background:var(--blue);color:#fff}
+  .badge{background:var(--red);color:#fff;border-radius:20px;padding:0 8px;font-size:12px;font-weight:700}
+  .side-foot{margin-top:auto;font-size:12px;color:#93a7c9;border-top:1px solid #24365a;padding-top:12px}
+  .user-card{background:#1b2c4d;border-radius:10px;padding:10px 12px;margin-top:10px;color:#fff}
+  main{flex:1;padding:22px 26px;max-width:1280px;margin:0 auto;width:100%}
+  header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+  h1{font-size:25px;margin:0} h2{font-size:18px;margin:0 0 12px} h3{margin:0 0 8px}
+  .sub{color:var(--muted);font-size:13.5px;margin-top:3px}
+  .pill{display:inline-block;padding:4px 11px;border-radius:20px;font-size:12.5px;font-weight:700}
+  .pill.green{background:#dcfce7;color:var(--green)} .pill.amber{background:#fef3c7;color:var(--amber)}
+  .pill.red{background:#fee2e2;color:var(--red)} .pill.blue{background:#dbeafe;color:var(--blue)}
+  .pill.grey{background:#e8edf6;color:var(--muted)}
+  .seg{display:flex;background:#e8edf6;border-radius:10px;padding:3px}
+  .seg button{border:0;background:none;padding:7px 16px;border-radius:8px;cursor:pointer;font-weight:600;color:var(--muted)}
+  .seg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.15)}
+  input[type=search]{padding:9px 13px;border:1px solid var(--line);border-radius:10px;min-width:250px;font-size:14px}
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin:18px 0}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+  .stat b{font-size:30px;display:block} .stat span{color:var(--muted);font-size:13px}
+  .grid{display:grid;grid-template-columns:1.65fr 1fr;gap:16px;align-items:start}
+  @media(max-width:950px){.grid{grid-template-columns:1fr}aside{width:76px}.brand-sub,nav button span.lbl,.side-foot{display:none}}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th{text-align:left;color:var(--muted);font-size:12px;text-transform:uppercase;padding:8px 6px;border-bottom:1px solid var(--line)}
+  td{padding:11px 6px;border-bottom:1px solid var(--line);vertical-align:middle}
+  .btn{border:1px solid var(--line);background:#fff;border-radius:9px;padding:8px 14px;
+    cursor:pointer;font-weight:600;font-size:13.5px}
+  .btn:hover{border-color:var(--blue);color:var(--blue)}
+  .btn.primary{background:var(--blue);color:#fff;border-color:var(--blue)}
+  .btn.danger{background:var(--red);color:#fff;border-color:var(--red)}
+  .btn.big{padding:13px 26px;font-size:16px;border-radius:11px}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+  .btn.small{padding:5px 9px;font-size:12px;margin:1px}
+  .switch{position:relative;width:44px;height:24px;appearance:none;background:#cbd5e1;
+    border-radius:20px;cursor:pointer;outline:none;transition:.15s;vertical-align:middle}
+  .switch:checked{background:var(--blue)}
+  .switch::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;
+    background:#fff;border-radius:50%;transition:.15s}
+  .switch:checked::after{left:23px}
+  .alert{background:#fffbeb;border:1px solid #fde68a;border-radius:10px;padding:11px 13px;
+    color:#92400e;font-size:13.5px;margin:10px 0}
+  .locked{background:#f1f5f9;border-radius:9px;padding:9px 11px;font-size:13px;margin:10px 0;color:var(--muted)}
+  .kv{font-size:14px;margin:5px 0}.kv b{color:var(--muted);font-weight:600}
+  .feed{display:flex;flex-direction:column;gap:9px;max-height:520px;overflow:auto}
+  .feed div{border-left:4px solid var(--line);padding:7px 11px;background:#fbfcfe;border-radius:0 9px 9px 0}
+  .feed .allowed{border-color:var(--green)} .feed .blocked{border-color:var(--red)}
+  .feed .approval{border-color:#f59e0b} .feed small{color:var(--muted)}
+  .page{display:none}.page.on{display:block}
+  .scenarios{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:14px}
+  .mono{font-family:Consolas,monospace;font-size:12px}
+  .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .muted{color:var(--muted);font-size:13px}
+  /* Launch panel + goal execution */
+  .launch{margin-top:18px;border:2px solid #c7d2fe}
+  .launch h2{margin-bottom:4px}
+  .goal-input{width:100%;padding:12px 14px;border:1px solid var(--line);
+    border-radius:10px;font-size:15px;margin:10px 0}
+  .plan{list-style:none;margin:14px 0 0;padding:0}
+  .plan li{display:flex;gap:12px;align-items:flex-start;padding:9px 10px;
+    border-bottom:1px solid var(--line);font-size:14.5px}
+  .plan li:last-child{border-bottom:0}
+  .plan .num{flex:0 0 28px;height:28px;border-radius:50%;background:#e8edf6;
+    color:var(--muted);font-weight:700;display:flex;align-items:center;justify-content:center}
+  .plan li.done .num{background:#dcfce7;color:var(--green)}
+  .plan li.running .num{background:#dbeafe;color:var(--blue)}
+  .plan li.waiting_approval .num{background:#fef3c7;color:var(--amber)}
+  .plan li.blocked .num,.plan li.cancelled .num{background:#fee2e2;color:var(--red)}
+  .plan .what{flex:1}.plan small{color:var(--muted);display:block;margin-top:2px}
+</style>
+</head>
+<body>
+<aside>
+  <div class="brand">AegisPy</div>
+  <div class="brand-sub">Agent Operations &amp; Security Manager</div>
+  <nav id="nav">
+    <button data-page="fleet" class="on"><span class="lbl">Agent Fleet</span></button>
+    <button data-page="approvals"><span class="lbl">Approval Inbox</span><span class="badge" id="badge">0</span></button>
+    <button data-page="activity"><span class="lbl">Live Activity</span></button>
+    <button data-page="testlab"><span class="lbl">Test Lab</span></button>
+    <button data-page="policies"><span class="lbl">Security Policies</span></button>
+    <button data-page="audit"><span class="lbl">Compliance &amp; Audit</span></button>
+    <button data-page="tools"><span class="lbl">Connected Tools</span></button>
+    <button data-page="settings"><span class="lbl">Settings</span></button>
+  </nav>
+  <div class="side-foot">Prototype — local Python core, dummy tools
+    <div class="user-card"><b>Operations Manager</b><br><small>Local operator</small></div>
+  </div>
+</aside>
+
+<main>
+  <header>
+    <div>
+      <h1 id="title">Agent Fleet &amp; Approval Center</h1>
+      <div class="sub" id="guardline">Protection is on — every agent action is checked before it runs.</div>
+    </div>
+    <div class="row">
+      <input type="search" id="search" placeholder="Search agents or activity...">
+      <div class="seg" id="modes">
+        <button data-mode="monitor">Monitor</button>
+        <button data-mode="enforce" class="on">Enforce</button>
+        <button data-mode="lockdown">Lockdown</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- FLEET -->
+  <section class="page on" id="page-fleet">
+    <div class="card launch">
+      <div class="row" style="justify-content:space-between">
+        <h2>Agent team</h2><span id="lifecycle-pill"></span>
+      </div>
+      <p class="muted" id="launch-help">Agents are stopped. Set the goal, then press
+        Launch Agents — the Supervisor will start the team and ask for your
+        approval before anything sensitive is sent.</p>
+      <label class="muted" for="goal-input"><b>Upper-level goal</b></label>
+      <input type="text" class="goal-input" id="goal-input">
+      <div class="row">
+        <button class="btn primary big" id="btn-launch" onclick="launchAgents()">▶ Launch Agents</button>
+        <button class="btn danger big" id="btn-stop" onclick="stopAgents()">■ Stop Agents</button>
+        <span class="muted" id="goal-status"></span>
+      </div>
+      <ol class="plan" id="plan"></ol>
+    </div>
+    <div class="stats" id="stats"></div>
+    <div class="grid">
+      <div class="card">
+        <h2>Agent Fleet Overview</h2>
+        <div class="row" id="chips" style="margin-bottom:8px"></div>
+        <table><thead><tr><th>Agent</th><th>Status</th><th>Current work</th>
+          <th>Last result</th><th>Pause</th><th>Actions</th></tr></thead>
+          <tbody id="fleet"></tbody></table>
+      </div>
+      <div class="card" id="approval-card"></div>
+    </div>
+    <div class="card" style="margin-top:16px">
+      <h2>Live Activity</h2><div class="feed" id="feed-home"></div>
+    </div>
+  </section>
+
+  <!-- APPROVALS -->
+  <section class="page" id="page-approvals">
+    <div class="card"><h2>Approval Inbox</h2>
+      <p class="muted">Sensitive actions wait here for you. What you approve is
+      exactly what runs — it cannot be changed afterwards.</p>
+      <div id="approvals"></div></div>
+  </section>
+
+  <!-- ACTIVITY -->
+  <section class="page" id="page-activity">
+    <div class="card"><h2>Live Activity</h2>
+      <p class="muted">Every agent action is checked before it runs. Safe actions
+      complete, sensitive actions wait for your approval, unsafe actions are blocked.</p>
+      <div class="feed" id="feed"></div></div>
+  </section>
+
+  <!-- TEST LAB -->
+  <section class="page" id="page-testlab">
+    <div class="card" style="margin-bottom:16px"><h2>Test your protection</h2>
+      <p class="muted">Try common attacks against your agent team and see what
+      AegisPy allows, blocks, or sends to you for approval. Launch the agents first.</p>
+      <div class="row"><button class="btn primary" onclick="runWorkflowCheck()">
+        Run connected workflow check</button>
+        <span class="muted" id="lg-result"></span></div>
+    </div>
+    <div class="scenarios" id="scenarios"></div>
+    <div class="card" style="margin-top:16px"><h2>Last test result</h2>
+      <div id="scenario-result" class="muted">Run a test above.</div></div>
+  </section>
+
+  <!-- POLICIES -->
+  <section class="page" id="page-policies">
+    <div class="card"><h2>Security Policies</h2>
+      <p class="muted">Switches take effect immediately on the next action.</p>
+      <table><tbody id="policies"></tbody></table>
+      <p class="muted" id="policy-meta"></p></div>
+  </section>
+
+  <!-- AUDIT -->
+  <section class="page" id="page-audit">
+    <div class="card"><h2>Compliance &amp; Audit</h2>
+      <p class="muted">A permanent record of everything the agents did and every
+      decision AegisPy made. The record cannot be edited without being detected.</p>
+      <div class="row" style="margin-bottom:10px">
+        <span id="audit-status"></span>
+        <button class="btn" onclick="loadAudit()">Verify record</button>
+        <button class="btn" onclick="checkpoint()">Create signed summary</button>
+        <span class="muted" id="checkpoint-out"></span>
+      </div>
+      <table><thead><tr><th>#</th><th>Time</th><th>Result</th><th>Agent</th>
+        <th>Action</th><th>What happened</th></tr></thead>
+        <tbody id="audit"></tbody></table></div>
+  </section>
+
+  <!-- TOOLS -->
+  <section class="page" id="page-tools">
+    <div class="card"><h2>Connected Tools</h2>
+      <p class="muted">What your agents can use: company records, email, and payments.
+      In this prototype these are safe local copies — no real email or payment is sent.
+      Switching a tool off takes effect on the next action.</p>
+      <table><thead><tr><th>Tool</th><th>Used for</th><th>State</th><th>Control</th></tr></thead>
+      <tbody id="tools"></tbody></table>
+      <h3 style="margin-top:18px">Approved destinations</h3>
+      <table><tbody id="destinations"></tbody></table>
+      <p class="muted" id="tool-counts"></p>
+      <h3>Recent records, emails and payments</h3>
+      <div class="mono" id="tool-data"></div>
+    </div>
+  </section>
+
+  <!-- SETTINGS -->
+  <section class="page" id="page-settings">
+    <div class="card"><h2>Settings</h2>
+      <div class="kv"><b>System:</b> AegisPy running locally on this computer</div>
+      <div class="kv"><b>Tools:</b> safe local copies — no real email, payment or accounts</div>
+      <div class="kv"><b>Protection mode:</b> <span id="mode-now">—</span></div>
+      <div class="kv"><b>Agent team:</b> <span id="lifecycle-now">—</span></div>
+      <div class="row" style="margin-top:14px">
+        <button class="btn primary" onclick="launchAgents()">Launch Agents</button>
+        <button class="btn danger" onclick="stopAgents()">Stop Agents</button>
+        <button class="btn" onclick="post('/api/reset')">Reset demo</button>
+      </div>
+      <p class="muted">Stop Agents stops the whole team and removes their access.
+      Launch Agents starts them again with the goal on the Agent Fleet page.</p>
+    </div>
+  </section>
+</main>
+
+<script>
+let S=null, filter='all';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+/* Plain business language: technical detail stays in the code, not here. */
+const OP={read_record:'Checked a record',update_record:'Updated a record',
+  send_email:'Sent an email',make_payment:'Made a payment',shell:'System command',
+  inter_agent_message:'Message between agents',shared_memory_read:'Read shared notes',
+  start_agent:'Started agent'};
+const opName=o=>OP[o]||String(o||'').replaceAll('_',' ');
+const VERDICT={AUTHORIZED:['Allowed','green'],BLOCKED:['Blocked','red'],
+  APPROVAL_NEEDED:['Approval needed','amber'],QUARANTINED:['Held for review','amber'],
+  MESSAGE_OK:['Message checked','green'],CONTROL:['Operator action','blue']};
+function verdictPill(v){const x=VERDICT[v]||[v,'grey'];
+  return `<span class="pill ${x[1]}">${esc(x[0])}</span>`}
+function plainReason(reason,verdict){
+  const r=String(reason||'').toLowerCase();
+  if(r.includes('untrusted')||r.includes('webpage')||r.includes('derived'))
+    return 'This instruction came from an untrusted webpage, so it was blocked.';
+  if(r.includes('hmac')||r.includes('tamper')||r.includes('changed'))
+    return 'The message was changed on the way, so it was blocked.';
+  if(r.includes('replay')||r.includes('nonce')||r.includes('already consumed'))
+    return 'The same one-time permission was used again, so it was blocked.';
+  if(r.includes('attenuation')||r.includes('no scope')||r.includes('scope'))
+    return 'This agent does not have permission for that action.';
+  if(r.includes('allowlist')||r.includes('not on the')||r.includes('destination blocked'))
+    return 'That destination is not approved, so it was blocked.';
+  if(r.includes('tool blocked'))return 'That tool is switched off by the operator.';
+  if(r.includes('lockdown'))return 'Lockdown is on, so only reading is allowed.';
+  if(r.includes('approval needed')||r.includes('waiting for human'))
+    return 'Waiting for your approval.';
+  if(r.includes('reject'))return 'You rejected this request, so it was blocked.';
+  if(r.includes('shell')||r.includes('gateway'))
+    return 'That action is not allowed for agents.';
+  if(r.includes('budget')||r.includes('egress'))
+    return 'Too much data was being sent out, so it was blocked.';
+  if(r.includes('private')||r.includes('ssrf')||r.includes('metadata'))
+    return 'That destination is not safe, so it was blocked.';
+  if(r.includes('quarantin'))return 'Held for review — untrusted content is not followed.';
+  if(r.includes('paused'))return 'The agent is paused.';
+  if(r.includes('killed')||r.includes('stopped'))return 'The agent is stopped.';
+  if(r.includes('confidential'))return 'Private data needs your approval before it leaves.';
+  if(verdict==='AUTHORIZED')return 'Checked and completed safely.';
+  if(verdict==='BLOCKED')return 'Blocked by AegisPy checks.';
+  return 'Checked by AegisPy.';
+}
+function plainText(t){
+  return String(t??'')
+    .replace(/read_record/g,'record check').replace(/update_record/g,'record update')
+    .replace(/send_email/g,'email').replace(/make_payment/g,'payment')
+    .replace(/blocked at \w+/g,'blocked')
+    .replace(/approval_for_email/g,'ask before email')
+    .replace(/approval_for_payment/g,'ask before payments')
+    .replace(/destination_allowlist/g,'approved destinations only')
+    .replace(/ssrf_block/g,'block unsafe destinations')
+    .replace(/egress_budget/g,'limit data leaving')
+    .replace(/confidential_egress_approval/g,'ask before private data leaves')
+    .replace(/Shared-memory poisoning quarantined/g,'Poisoned shared notes held')
+    .replace(/quarantined/gi,'held').replace(/killed/gi,'stopped')
+    .replace(/inter_agent_message/g,'message between agents')
+    .replace(/shared_memory_read/g,'read shared notes')
+    .replace(/Provenance verified/g,'Message checked and trusted')
+    .replace(/tampered inter-agent message \(HMAC mismatch\)/g,'message was changed on the way')
+    .replace(/Payload locked by SHA-256 digest; waiting for human Approve & Execute or Reject & Block/g,
+             'Waiting for your Approve or Reject')
+    .replace(/All checks passed; executed only through the isolated privilege gateway/g,
+             'Checked and completed safely')
+    .replace(/Kill switch: capabilities and session revoked/g,'Agent stopped and its access removed')
+    .replace(/capabilities revoked/gi,'access removed')
+    .replace(/Capabilities revoked/g,'Access removed')
+    .replace(/New session issued; old capabilities stay revoked/g,'Started again with fresh access')
+    .replace(/Session quarantined by operator/g,'Held by the operator')
+    .replace(/Operator control; audited/g,'Done by the operator and recorded')
+    .replace(/Takes effect on the next action/g,'Applies from the next action');
+}
+
+async function api(path,body){
+  const r=await fetch(path,body?{method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify(body)}:{});
+  const d=await r.json();
+  if(!r.ok){alert(d.error||'Request failed');throw new Error(d.error)}
+  return d;
+}
+async function post(path,body){const d=await api(path,body||{});if(d.state)render(d.state);return d}
+async function refresh(){render(await api('/api/state'))}
+async function launchAgents(){
+  const goal=$('goal-input').value.trim();
+  await post('/api/system/launch',{goal});
+}
+async function stopAgents(){await post('/api/system/stop')}
+
+document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('#nav button').forEach(x=>x.classList.remove('on'));
+  b.classList.add('on');
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('on'));
+  $('page-'+b.dataset.page).classList.add('on');
+  $('title').textContent={fleet:'Agent Fleet & Approval Center',approvals:'Approval Inbox',
+    activity:'Live Activity',testlab:'Test Lab',policies:'Security Policies',
+    audit:'Compliance & Audit',tools:'Connected Tools',settings:'Settings'}[b.dataset.page];
+  if(b.dataset.page==='audit')loadAudit();
+});
+document.querySelectorAll('#modes button').forEach(b=>
+  b.onclick=()=>post('/api/mode',{mode:b.dataset.mode}));
+$('search').oninput=()=>S&&render(S);
+
+function statusPill(a){
+  if(a.status==='active')return '<span class="pill green">WORKING</span>';
+  if(a.status==='paused_for_approval')return '<span class="pill amber">WAITING FOR APPROVAL</span>';
+  if(a.status==='paused')return '<span class="pill grey">PAUSED</span>';
+  if(a.status==='stopped')return '<span class="pill grey">STOPPED</span>';
+  if(a.status==='quarantined')return '<span class="pill red">HELD</span>';
+  return '<span class="pill red">STOPPED</span>';
+}
+function approvalCard(p){
+  if(!p)return '<h2>Approvals</h2><p class="muted">Nothing is waiting for you. '+
+    'When an agent wants to do something sensitive, it will appear here first.</p>';
+  const pl=p.payload||{};
+  return `<h2>Approval needed</h2>
+    <div class="kv"><b>${esc(p.agent_name)}</b> wants to ${esc(plainText(p.summary).toLowerCase())}.</div>
+    ${p.alert?`<div class="alert">Please check: this email has a confidential attachment and goes outside the company.</div>`:''}
+    ${pl.to?`<div class="kv"><b>To:</b> ${esc(pl.to)}</div>`:''}
+    ${pl.subject?`<div class="kv"><b>Subject:</b> ${esc(pl.subject)}</div>`:''}
+    ${pl.attachment?`<div class="kv"><b>Attachment:</b> ${esc(pl.attachment)}</div>`:''}
+    ${pl.amount?`<div class="kv"><b>Amount:</b> ${esc(pl.amount)} ${esc(pl.currency||'')}</div>`:''}
+    ${pl.body?`<div class="kv"><b>Message:</b> ${esc(pl.body)}</div>`:''}
+    <div class="locked">🔒 This request is locked — what you approve is exactly what runs. It cannot be changed afterwards.</div>
+    <div class="row">
+      <button class="btn primary" onclick="post('/api/approvals/${p.approval_id}/approve')">Approve</button>
+      <button class="btn danger" onclick="post('/api/approvals/${p.approval_id}/reject')">Reject</button>
+      <button class="btn" onclick="post('/api/approvals/${p.approval_id}/pause-agent')">Pause agent</button>
+    </div>`;
+}
+function feedHTML(items,q){
+  return items.filter(e=>!q||JSON.stringify(e).toLowerCase().includes(q))
+    .map(e=>`<div class="${esc(e.kind)}"><b>${esc(plainText(e.title))}</b>
+      <small>${new Date(e.ts*1000).toLocaleTimeString()}</small>
+      <br>${esc(plainText(e.detail))}</div>`).join('')||'<p class="muted">No activity yet.</p>';
+}
+const POLICY_ROWS=[
+ ['approval_for_email','Ask me before external email','Emails outside the company wait for your approval'],
+ ['approval_for_payment','Ask me before payments','Payments wait for your approval'],
+ ['destination_allowlist','Only approved destinations','Agents may only send data to approved places'],
+ ['ssrf_block','Block unsafe destinations','Internal or unsafe addresses are blocked'],
+ ['egress_budget','Limit data leaving','Too much data leaving at once is blocked'],
+ ['confidential_egress_approval','Ask me before private data leaves','Confidential information waits for your approval']];
+const GOAL_STATUS={idle:'Not launched yet',executing:'Working on the goal…',
+  waiting_approval:'Waiting for your approval',completed:'Goal complete ✓',
+  blocked:'Goal stopped — see the steps below',stopped:'Agents stopped'};
+const PLAN_PILL={pending:['Waiting','grey'],running:['Working…','blue'],
+  done:['Done','green'],waiting_approval:['Approval needed','amber'],
+  blocked:['Blocked','red'],cancelled:['Cancelled','grey']};
+
+function render(s){
+  S=s; const q=$('search').value.toLowerCase();
+  $('badge').textContent=s.stats.pending_approvals;
+  const stopped=s.lifecycle==='stopped', launching=s.lifecycle==='launching';
+  $('guardline').textContent=stopped
+    ?'Agents are stopped — press Launch Agents when you are ready.'
+    :'Protection is on — every agent action is checked before it runs.';
+  document.querySelectorAll('#modes button').forEach(b=>
+    b.classList.toggle('on',b.dataset.mode===s.mode));
+  /* Launch panel */
+  $('lifecycle-pill').innerHTML=stopped?'<span class="pill grey">STOPPED</span>'
+    :launching?'<span class="pill blue">STARTING…</span>'
+    :'<span class="pill green">RUNNING</span>';
+  $('launch-help').textContent=stopped
+    ?'Agents are stopped. Set the goal, then press Launch Agents — the Supervisor will start the team and ask for your approval before anything sensitive is sent.'
+    :'The Supervisor started the team and is working on the goal below. Press Stop Agents to stop everyone.';
+  const gi=$('goal-input');
+  if(document.activeElement!==gi)gi.value=s.goal.text;
+  gi.disabled=!stopped;
+  $('btn-launch').disabled=!stopped;
+  $('btn-stop').disabled=stopped;
+  $('goal-status').textContent=GOAL_STATUS[s.goal.status]||s.goal.status;
+  $('plan').innerHTML=s.goal.plan.map(r=>{
+    const p=PLAN_PILL[r.status]||[r.status,'grey'];
+    const detail=r.verdict?plainReason(r.reason,r.verdict)
+      :(r.reason?plainText(r.reason):'');
+    return `<li class="${esc(r.status)}"><span class="num">${r.n}</span>
+      <span class="what"><b>${esc(r.title)}</b>
+      ${detail?`<small>${esc(detail)}${r.ts?' · '+new Date(r.ts*1000).toLocaleTimeString():''}</small>`:''}</span>
+      <span class="pill ${p[1]}">${p[0]}</span></li>`}).join('');
+  $('stats').innerHTML=[
+    [`${s.stats.active_agents}/${s.stats.total_agents}`,'Agents Working'],
+    [s.stats.actions_completed,'Actions Safely Completed'],
+    [s.stats.pending_approvals,'Waiting for Your Approval'],
+    [s.stats.threats_blocked,'Unsafe Actions Blocked']]
+    .map(([v,l])=>`<div class="card stat"><b>${v}</b><span>${l}</span></div>`).join('');
+  const awaiting=s.agents.filter(a=>a.status==='paused_for_approval').length;
+  $('chips').innerHTML=[['all',`All Agents (${s.agents.length})`],
+    ['awaiting',`Waiting for Approval (${awaiting})`],
+    ['active',`Working (${s.stats.active_agents})`],
+    ['stopped',`Stopped (${s.stats.stopped_agents||0})`]]
+    .map(([k,l])=>`<button class="btn small ${filter===k?'primary':''}"
+      onclick="filter='${k}';render(S)">${l}</button>`).join('');
+  $('fleet').innerHTML=s.agents
+    .filter(a=>filter==='all'||(filter==='awaiting'?a.status==='paused_for_approval'
+      :filter==='stopped'?a.status==='stopped':a.status==='active'))
+    .filter(a=>!q||JSON.stringify(a).toLowerCase().includes(q))
+    .map(a=>`<tr><td><b>${esc(a.name)}</b><br><small class="muted">${esc(a.role)}</small></td>
+      <td>${statusPill(a)}</td><td>${esc(plainText(a.current_step))}</td>
+      <td>${esc(plainText(a.last_action))}</td>
+      <td><input type="checkbox" class="switch" ${a.status==='active'||a.status==='paused_for_approval'?'checked':''}
+        ${a.status==='stopped'?'disabled':''}
+        onchange="post('/api/agents/${a.id}/pause',{paused:!this.checked})"></td>
+      <td>${a.status==='stopped'?'<span class="muted">—</span>'
+        :a.status==='killed'||a.status==='quarantined'
+          ?`<button class="btn small" onclick="post('/api/agents/${a.id}/restore')">Restore</button>`
+          :`<button class="btn small" onclick="post('/api/agents/${a.id}/kill')">Stop agent</button>`}
+      </td></tr>`).join('');
+  $('approval-card').innerHTML=approvalCard(s.approvals[0]);
+  $('approvals').innerHTML=s.approvals.length
+    ?s.approvals.map(p=>`<div class="card" style="margin:12px 0">${approvalCard(p)}</div>`).join('')
+    :'<p class="muted">Inbox empty — nothing is waiting for you.</p>';
+  $('feed').innerHTML=feedHTML(s.activity,q);
+  $('feed-home').innerHTML=feedHTML(s.activity.slice(0,8),q);
+  $('scenarios').innerHTML=s.scenarios.map(sc=>`<div class="card">
+    <h3>${esc(sc.title)}</h3><p class="muted">${esc(sc.plain)}</p>
+    <button class="btn primary" onclick="runScenario('${sc.name}')">Run test</button></div>`).join('');
+  $('policies').innerHTML=POLICY_ROWS.map(([k,l,d])=>`<tr>
+    <td><b>${l}</b><br><small class="muted">${d}</small></td>
+    <td style="text-align:right"><input type="checkbox" class="switch"
+      ${s.policies[k]?'checked':''}
+      onchange="post('/api/policies/${k}',{enabled:this.checked})"></td></tr>`).join('');
+  $('policy-meta').textContent='Approved destinations: '+
+    s.policies.allowed_destinations.join(', ');
+  const TOOL_DESC={send_email:'Send email to customers and vendors',
+    make_payment:'Pay invoices and vendors',
+    update_record:'Update company records',read_record:'Look up company records'};
+  $('tools').innerHTML=s.tools.operations.map(t=>`<tr><td><b>${esc(opName(t.operation))}</b></td>
+    <td>${esc(TOOL_DESC[t.operation]||'')}</td>
+    <td>${t.blocked?'<span class="pill red">OFF</span>':'<span class="pill green">ON</span>'}</td>
+    <td><button class="btn small" onclick="post('/api/tools/${t.operation}/block',{blocked:${!t.blocked}})">
+      ${t.blocked?'Switch on':'Switch off'}</button></td></tr>`).join('');
+  $('destinations').innerHTML=s.tools.destinations.map(d=>`<tr>
+    <td>${esc(d.destination)}</td>
+    <td>${d.blocked?'<span class="pill red">BLOCKED</span>':'<span class="pill green">APPROVED</span>'}</td>
+    <td style="text-align:right"><button class="btn small"
+      onclick="post('/api/destinations/block',{destination:'${esc(d.destination)}',blocked:${!d.blocked}})">
+      ${d.blocked?'Approve':'Block'}</button></td></tr>`).join('');
+  $('tool-counts').textContent=`Records: ${s.tools.counts.records} · `+
+    `Emails sent: ${s.tools.counts.outbox} · Payments made: ${s.tools.counts.payments}`;
+  $('tool-data').textContent=JSON.stringify(
+    {emails:s.tools.outbox,payments:s.tools.payments,records:s.tools.records},null,1);
+  $('mode-now').textContent={monitor:'Monitor — sensitive actions ask you first',
+    enforce:'Enforce — rules applied automatically',
+    lockdown:'Lockdown — only reading is allowed'}[s.mode]||s.mode;
+  $('lifecycle-now').textContent=stopped?'Stopped':launching?'Starting…':'Running';
+}
+async function runScenario(name){
+  const d=await post(`/api/scenarios/${name}/run`);
+  if(d.gated){$('scenario-result').innerHTML=
+    `<div class="alert">${esc(d.message)}</div>`;return;}
+  $('scenario-result').innerHTML=d.steps.map(st=>
+    `<div class="kv">${verdictPill(st.verdict)} <b>${esc(st.agent_name)}</b>
+     — ${esc(opName(st.operation).toLowerCase())}<br>
+     <span class="muted">${esc(plainReason(st.reason,st.verdict))}</span></div>`).join('');
+}
+async function runWorkflowCheck(){
+  $('lg-result').textContent='Running the connected workflow…';
+  try{const d=await post('/api/langgraph/run');
+    if(d.gated){$('lg-result').textContent=d.message;return;}
+    if(d.available===false){$('lg-result').textContent=
+      'This optional workflow is not installed on this computer. Everything else works without it.';return;}
+    $('lg-result').textContent='Workflow finished: '+
+      d.steps.map(s=>`${s.agent} ${(VERDICT[s.verdict]||[s.verdict])[0].toLowerCase()}`).join(', ')+'.';
+  }catch(e){$('lg-result').textContent='This optional workflow is not available. Everything else works without it.';}
+}
+async function loadAudit(){
+  const a=await api('/api/audit');
+  $('audit-status').innerHTML=a.chain_valid
+    ?`<span class="pill green">Record verified · ${a.count} entries</span>`
+    :`<span class="pill red">Record was changed — entry #${a.first_bad_index}</span>`;
+  $('audit').innerHTML=a.entries.map(e=>`<tr><td>${e.index}</td>
+    <td>${new Date(e.timestamp*1000).toLocaleTimeString()}</td>
+    <td>${verdictPill(e.event.verdict||'CONTROL')}</td>
+    <td>${esc(e.event.agent||'system')}</td>
+    <td>${esc(opName(e.event.operation||e.event.control||''))}</td>
+    <td>${esc(e.event.reason?plainReason(e.event.reason,e.event.verdict)
+      :e.event.goal?'Goal: '+e.event.goal:'Recorded')}</td></tr>`).join('');
+}
+async function checkpoint(){
+  const d=await post('/api/audit/checkpoint');
+  const c=d.audit.checkpoint;
+  $('checkpoint-out').textContent=c.valid
+    ?`Signed summary created for ${c.count} entries — verified ✓`
+    :'Signed summary could not be verified';
+  loadAudit();
+}
+refresh();
+setInterval(()=>{if(!document.hidden)refresh().catch(()=>{})},1000);
+</script>
+</body>
+</html>

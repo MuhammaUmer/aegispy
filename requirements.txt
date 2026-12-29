@@ -1,0 +1,4 @@
+cryptography>=42
+pydantic>=2
+# langgraph is OPTIONAL (demo does not need it).
+# Install only before demo day via install-langgraph.bat
